@@ -11,7 +11,7 @@ const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
 const montserrat = Montserrat({ variable: "--font-montserrat", subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "Catatan Pinjaman",
+  title: "Cookel Balikin",
   description: "Catatan uang dan barang yang sedang dipinjam teman.",
   robots: { index: false, follow: false },
 };
