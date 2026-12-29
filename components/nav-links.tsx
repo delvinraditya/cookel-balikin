@@ -8,8 +8,8 @@ export function NavLinks() {
   return (
     <nav aria-label="Halaman" className="flex gap-1">
       {[
-        ["/", "Pinjaman"],
-        ["/peminjam", "Peminjam"],
+        ["/", "Home"],
+        ["/peminjam", "Leaderboard"],
       ].map(([href, label]) => (
         <Link
           key={href}
