@@ -7,7 +7,7 @@ import { CATEGORY } from "@/lib/format";
 import { Field, FormDialog, orOffline } from "./form-dialog";
 import { TypeIcon } from "./type-icon";
 
-type BorrowerOption = { id: number; name: string };
+type BorrowerOption = { id: number; name: string; contact?: string | null };
 
 export function LoanForm({
   loan,
@@ -36,6 +36,12 @@ function formatDigits(value: string) {
   return digits && Number(digits).toLocaleString("id-ID");
 }
 
+// Kontak bebas isinya, jadi hanya dipakai kalau berupa nomor HP. +62 disamakan menjadi 0.
+function phoneNumber(contact?: string | null) {
+  const digits = (contact ?? "").replace(/[\s().-]/g, "").replace(/^\+?62/, "0");
+  return /^0\d{8,14}$/.test(digits) ? digits : "";
+}
+
 function LoanFields({
   loan,
   borrowers,
@@ -48,9 +54,21 @@ function LoanFields({
   errors?: Record<string, string[] | undefined>;
 }) {
   const [type, setType] = useState(loan?.type ?? "uang");
-  const [payment, setPayment] = useState<string>(loan?.paymentMethod ?? "");
+  const [lender, setLender] = useState(loan?.lenderName ?? "");
+  const [payment, setPayment] = useState<string>(loan?.paymentMethod ?? "label");
+  const [paymentLabel, setPaymentLabel] = useState(loan?.paymentLabel ?? "GoPay");
+  const [account, setAccount] = useState(loan?.paymentAccount ?? "");
   const [amount, setAmount] = useState(loan?.amount?.toLocaleString("id-ID") ?? "");
   const [itemValue, setItemValue] = useState(loan?.itemValue?.toLocaleString("id-ID") ?? "");
+  const lenderListed = borrowers.some((borrower) => borrower.name === lender);
+
+  // Pembayaran default ke GoPay milik pemberi pinjaman, masih bisa diganti.
+  function pickLender(name: string) {
+    setLender(name);
+    setPayment("label");
+    setPaymentLabel("GoPay");
+    setAccount(phoneNumber(borrowers.find((borrower) => borrower.name === name)?.contact));
+  }
 
   return (
     <>
@@ -70,9 +88,34 @@ function LoanFields({
       </Field>
 
       <Field label="Pemberi pinjaman" name="lenderName" errors={errors}>
-        {(props) => (
-          <input {...props} autoComplete="off" aria-required defaultValue={loan?.lenderName ?? ""} />
-        )}
+        {(props) =>
+          type === "uang" ? (
+            <select
+              {...props}
+              aria-required
+              value={lender}
+              onChange={(event) => pickLender(event.target.value)}
+            >
+              <option value="" disabled>
+                Pilih pemberi pinjaman
+              </option>
+              {lender && !lenderListed && <option value={lender}>{lender}</option>}
+              {borrowers.map((borrower) => (
+                <option key={borrower.id} value={borrower.name}>
+                  {borrower.name}
+                </option>
+              ))}
+            </select>
+          ) : (
+            <input
+              {...props}
+              autoComplete="off"
+              aria-required
+              value={lender}
+              onChange={(event) => pickLender(event.target.value)}
+            />
+          )
+        }
       </Field>
 
       <fieldset className="mb-6">
@@ -117,7 +160,6 @@ function LoanFields({
             <legend className="mb-1 text-sm font-semibold">Cara bayar</legend>
             <div className="flex gap-2">
               {[
-                ["", "Tidak ada"],
                 ["label", "Label"],
                 ["qris", "QRIS"],
               ].map(([value, text]) => (
@@ -140,28 +182,35 @@ function LoanFields({
           </fieldset>
           {payment === "label" && (
             <>
-              <Field label="Bank dan nama pemilik" name="paymentLabel" errors={errors}>
+              <Field label="Bank atau e-wallet" name="paymentLabel" errors={errors}>
                 {(props) => (
                   <input
                     {...props}
                     autoComplete="off"
                     aria-required
                     placeholder="BCA a.n. Andi"
-                    defaultValue={loan?.paymentLabel ?? ""}
+                    value={paymentLabel}
+                    onChange={(event) => setPaymentLabel(event.target.value)}
                   />
                 )}
               </Field>
-              <Field label="Nomor rekening" name="paymentAccount" errors={errors}>
+              <Field label="Nomor rekening atau HP" name="paymentAccount" errors={errors}>
                 {(props) => (
                   <input
                     {...props}
                     inputMode="numeric"
                     autoComplete="off"
                     aria-required
-                    defaultValue={loan?.paymentAccount ?? ""}
+                    value={account}
+                    onChange={(event) => setAccount(event.target.value)}
                   />
                 )}
               </Field>
+              {lenderListed && !account && (
+                <p className="mb-6 text-sm text-ink-2">
+                  Kontak {lender} belum berisi nomor HP. Isi nomornya di sini, atau pilih QRIS.
+                </p>
+              )}
             </>
           )}
         </>

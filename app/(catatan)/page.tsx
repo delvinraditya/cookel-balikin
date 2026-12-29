@@ -5,7 +5,7 @@ import { DeleteLoan, LoanForm, ReturnButton, ReturnProvider } from "@/components
 import { LoanFilter } from "@/components/loan-filter";
 import { PayButton } from "@/components/pay-button";
 import { TypeIcon } from "@/components/type-icon";
-import { getBorrowers, getLoans, type Loan, outstanding } from "@/lib/data";
+import { type Borrower, getBorrowers, getLoans, type Loan, outstanding } from "@/lib/data";
 import {
   CATEGORY,
   daysBetween,
@@ -35,8 +35,8 @@ export default async function LoansPage({ searchParams }: PageProps<"/">) {
   const params = await searchParams;
   const filter = { q: text(params.q), jenis: text(params.jenis), status: text(params.status) };
   const admin = await isAdmin();
-  const [loans, borrowers] = await Promise.all([getLoans() as Promise<Loan[]>, admin ? getBorrowers() : []]);
-  const borrowerOptions = borrowers.map(({ id, name }) => ({ id, name }));
+  const [loans, borrowers] = await Promise.all([getLoans() as Promise<Loan[]>, admin ? (getBorrowers() as Promise<Borrower[]>) : []]);
+  const borrowerOptions = borrowers.map(({ id, name, contact }) => ({ id, name, contact }));
 
   const today = todayInJakarta();
   const total = outstanding(loans);

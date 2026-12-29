@@ -71,12 +71,12 @@ const loanSchema = z
             .positive("Nominal harus lebih dari nol.")
             .max(2_000_000_000, "Nominal maksimal Rp2.000.000.000."),
         ),
-      paymentMethod: z.enum(["", "label", "qris"], "Pilih cara bayarnya."),
+      paymentMethod: z.enum(["label", "qris"], "Pilih cara bayarnya."),
       // Dua kolom ini hanya dikirim form saat cara bayarnya label.
       paymentLabel: z
         .string()
         .trim()
-        .min(1, "Isi nama bank dan pemilik rekeningnya.")
+        .min(1, "Isi nama bank atau e-wallet.")
         .max(100, "Maksimal 100 karakter.")
         .optional(),
       paymentAccount: z
@@ -85,8 +85,8 @@ const loanSchema = z
         .pipe(
           z
             .string()
-            .min(1, "Isi nomor rekeningnya.")
-            .regex(/^\d{5,30}$/, "Nomor rekening hanya boleh angka, 5 sampai 30 digit."),
+            .min(1, "Isi nomor rekening atau HP.")
+            .regex(/^\d{5,30}$/, "Nomor hanya boleh angka, 5 sampai 30 digit."),
         )
         .optional(),
     }),
@@ -127,7 +127,7 @@ const loanSchema = z
       loan.type !== "uang" ||
       loan.paymentMethod !== "label" ||
       (loan.paymentLabel !== undefined && loan.paymentAccount !== undefined),
-    { path: ["paymentAccount"], message: "Isi bank dan nomor rekeningnya." },
+    { path: ["paymentAccount"], message: "Isi bank atau e-wallet dan nomornya." },
   );
 
 function invalid(error: z.ZodError): ActionResult {
@@ -192,7 +192,7 @@ export async function saveLoan(loanId: number | null, formData: FormData): Promi
     quantity: null,
     itemValue: null,
     ...loan,
-    paymentMethod: (loan.type === "uang" && loan.paymentMethod) || null,
+    paymentMethod: loan.type === "uang" ? loan.paymentMethod : null,
     paymentLabel: label?.paymentLabel ?? null,
     paymentAccount: label?.paymentAccount ?? null,
   };
