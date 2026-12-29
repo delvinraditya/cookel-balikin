@@ -32,7 +32,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
                 href="/"
                 className="ml-2 hidden font-display font-bold whitespace-nowrap no-underline sm:block"
               >
-                Catatan Pinjaman
+                Cookel Balikin
               </Link>
               <div className="mr-auto sm:mr-0 sm:ml-auto">
                 <NavLinks />

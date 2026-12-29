@@ -57,8 +57,7 @@ export default async function BorrowersPage() {
             <>
               <h2 className="sr-only">Peringkat</h2>
               <p className="mb-4 max-w-[65ch] text-sm text-ink-2">
-                Diurutkan dari nominal yang belum kembali: uang ditambah nilai barang. Barang tanpa nilai
-                dihitung per buah.
+                LUCU LU BEGITU.
               </p>
               <ol className="grid gap-3">
                 {ranked.map((entry, index) => (

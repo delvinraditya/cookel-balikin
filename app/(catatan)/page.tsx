@@ -1,4 +1,6 @@
+import Image from "next/image";
 import Link from "next/link";
+import balikinImage from "@/public/balikin.jpeg";
 import { DeleteLoan, LoanForm, ReturnButton, ReturnProvider } from "@/components/loan-controls";
 import { LoanFilter } from "@/components/loan-filter";
 import { PayButton } from "@/components/pay-button";
@@ -61,7 +63,15 @@ export default async function LoansPage({ searchParams }: PageProps<"/">) {
     <>
       <div className="hero glass">
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
-          <h1>Yang belum kembali</h1>
+          <div className="flex min-w-0 items-center gap-3 sm:gap-4">
+            <Image
+              src={balikinImage}
+              alt=""
+              loading="eager"
+              className="size-11 shrink-0 rounded-full border border-edge-2 object-cover sm:size-14"
+            />
+            <h1>Balikiinnn</h1>
+          </div>
           {admin && loans.length > 0 && addButton}
         </div>
         <div className="grid grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] gap-3">
