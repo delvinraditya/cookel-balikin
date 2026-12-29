@@ -17,6 +17,9 @@ const publicLoan = {
   loanedAt: loans.loanedAt,
   dueAt: loans.dueAt,
   returnedAt: loans.returnedAt,
+  paymentMethod: loans.paymentMethod,
+  paymentLabel: loans.paymentLabel,
+  paymentAccount: loans.paymentAccount,
 };
 const publicBorrower = { id: borrowers.id, name: borrowers.name };
 

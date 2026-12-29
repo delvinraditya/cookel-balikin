@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { DeleteLoan, LoanForm, ReturnButton, ReturnProvider } from "@/components/loan-controls";
 import { LoanFilter } from "@/components/loan-filter";
+import { PayButton } from "@/components/pay-button";
 import { TypeIcon } from "@/components/type-icon";
 import { getBorrowers, getLoans, type Loan, outstanding } from "@/lib/data";
 import {
@@ -104,8 +105,19 @@ export default async function LoansPage({ searchParams }: PageProps<"/">) {
               <ul className="ruled">
                 {group.map((loan) => (
                   <LoanRow key={loan.id} loan={loan} status={status} today={today}>
+                    {status !== "selesai" && loan.paymentMethod && (
+                      <PayButton
+                        loan={{
+                          amount: loan.amount,
+                          lenderName: loan.lenderName,
+                          paymentMethod: loan.paymentMethod,
+                          paymentLabel: loan.paymentLabel,
+                          paymentAccount: loan.paymentAccount,
+                        }}
+                      />
+                    )}
                     {admin && (
-                      <div className="mt-2 flex shrink-0 flex-wrap items-center gap-x-4">
+                      <>
                         <ReturnButton
                           id={loan.id}
                           label={`${loan.borrowerName}, ${describe(loan)}`}
@@ -113,7 +125,7 @@ export default async function LoansPage({ searchParams }: PageProps<"/">) {
                         />
                         <LoanForm loan={loan} borrowers={borrowerOptions} today={today} />
                         <DeleteLoan id={loan.id} label={`${loan.borrowerName}, ${describe(loan)}`} />
-                      </div>
+                      </>
                     )}
                   </LoanRow>
                 ))}
@@ -184,7 +196,7 @@ function LoanRow({
             </p>
             {loan.note && <p className="mt-2 max-w-[65ch] text-sm whitespace-pre-line">{loan.note}</p>}
           </div>
-          {children}
+          <div className="mt-2 flex shrink-0 flex-wrap items-center gap-x-4 gap-y-2 empty:hidden">{children}</div>
         </div>
       </div>
     </li>

@@ -71,6 +71,24 @@ const loanSchema = z
             .positive("Nominal harus lebih dari nol.")
             .max(2_000_000_000, "Nominal maksimal Rp2.000.000.000."),
         ),
+      paymentMethod: z.enum(["", "label", "qris"], "Pilih cara bayarnya."),
+      // Dua kolom ini hanya dikirim form saat cara bayarnya label.
+      paymentLabel: z
+        .string()
+        .trim()
+        .min(1, "Isi nama bank dan pemilik rekeningnya.")
+        .max(100, "Maksimal 100 karakter.")
+        .optional(),
+      paymentAccount: z
+        .string()
+        .transform((value) => value.replace(/[\s.-]/g, ""))
+        .pipe(
+          z
+            .string()
+            .min(1, "Isi nomor rekeningnya.")
+            .regex(/^\d{5,30}$/, "Nomor rekening hanya boleh angka, 5 sampai 30 digit."),
+        )
+        .optional(),
     }),
     z.object({
       ...loanBase,
@@ -90,7 +108,14 @@ const loanSchema = z
   .refine((loan) => !loan.dueAt || loan.dueAt >= loan.loanedAt, {
     path: ["dueAt"],
     message: "Jatuh tempo tidak boleh sebelum tanggal pinjam.",
-  });
+  })
+  .refine(
+    (loan) =>
+      loan.type !== "uang" ||
+      loan.paymentMethod !== "label" ||
+      (loan.paymentLabel !== undefined && loan.paymentAccount !== undefined),
+    { path: ["paymentAccount"], message: "Isi bank dan nomor rekeningnya." },
+  );
 
 function invalid(error: z.ZodError): ActionResult {
   return { ok: false, errors: z.flattenError(error).fieldErrors };
@@ -146,7 +171,17 @@ export async function saveLoan(loanId: number | null, formData: FormData): Promi
   if (!parsed.success) return invalid(parsed.error);
 
   // Kolom jenis lain dikosongkan, supaya ganti jenis saat mengubah data tetap rapi.
-  const values = { amount: null, itemName: null, quantity: null, ...parsed.data };
+  const loan = parsed.data;
+  const label = loan.type === "uang" && loan.paymentMethod === "label" ? loan : null;
+  const values = {
+    amount: null,
+    itemName: null,
+    quantity: null,
+    ...loan,
+    paymentMethod: (loan.type === "uang" && loan.paymentMethod) || null,
+    paymentLabel: label?.paymentLabel ?? null,
+    paymentAccount: label?.paymentAccount ?? null,
+  };
   try {
     if (loanId === null) {
       await db.insert(loans).values(values);

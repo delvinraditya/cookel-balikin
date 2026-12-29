@@ -43,6 +43,7 @@ function LoanFields({
   errors?: Record<string, string[] | undefined>;
 }) {
   const [type, setType] = useState(loan?.type ?? "uang");
+  const [payment, setPayment] = useState<string>(loan?.paymentMethod ?? "");
   const [amount, setAmount] = useState(loan?.amount?.toLocaleString("id-ID") ?? "");
 
   return (
@@ -92,22 +93,75 @@ function LoanFields({
       </fieldset>
 
       {type === "uang" ? (
-        <Field label="Nominal (rupiah)" name="amount" errors={errors}>
-          {(props) => (
-            <input
-              {...props}
-              inputMode="numeric"
-              autoComplete="off"
-              placeholder="150.000"
-              aria-required
-              value={amount}
-              onChange={(event) => {
-                const digits = event.target.value.replace(/\D/g, "").slice(0, 10);
-                setAmount(digits && Number(digits).toLocaleString("id-ID"));
-              }}
-            />
+        <>
+          <Field label="Nominal (rupiah)" name="amount" errors={errors}>
+            {(props) => (
+              <input
+                {...props}
+                inputMode="numeric"
+                autoComplete="off"
+                placeholder="150.000"
+                aria-required
+                value={amount}
+                onChange={(event) => {
+                  const digits = event.target.value.replace(/\D/g, "").slice(0, 10);
+                  setAmount(digits && Number(digits).toLocaleString("id-ID"));
+                }}
+              />
+            )}
+          </Field>
+          <fieldset className="mb-6">
+            <legend className="mb-1 text-sm font-semibold">Cara bayar</legend>
+            <div className="flex gap-2">
+              {[
+                ["", "Tidak ada"],
+                ["label", "Label"],
+                ["qris", "QRIS"],
+              ].map(([value, text]) => (
+                <label key={value} className="choice text-sm">
+                  <input
+                    type="radio"
+                    name="paymentMethod"
+                    value={value}
+                    checked={payment === value}
+                    onChange={() => setPayment(value)}
+                    className="sr-only"
+                  />
+                  {text}
+                </label>
+              ))}
+            </div>
+            {payment === "qris" && (
+              <p className="mt-2 text-sm text-ink-2">Tombol Bayar akan menampilkan gambar QRIS.</p>
+            )}
+          </fieldset>
+          {payment === "label" && (
+            <>
+              <Field label="Bank dan nama pemilik" name="paymentLabel" errors={errors}>
+                {(props) => (
+                  <input
+                    {...props}
+                    autoComplete="off"
+                    aria-required
+                    placeholder="BCA a.n. Andi"
+                    defaultValue={loan?.paymentLabel ?? ""}
+                  />
+                )}
+              </Field>
+              <Field label="Nomor rekening" name="paymentAccount" errors={errors}>
+                {(props) => (
+                  <input
+                    {...props}
+                    inputMode="numeric"
+                    autoComplete="off"
+                    aria-required
+                    defaultValue={loan?.paymentAccount ?? ""}
+                  />
+                )}
+              </Field>
+            </>
           )}
-        </Field>
+        </>
       ) : (
         <div className="grid grid-cols-[minmax(0,1fr)_6rem] gap-2">
           <Field label="Nama barang" name="itemName" errors={errors}>
