@@ -19,6 +19,7 @@
   --color-scrim: oklch(20% 0.02 80 / 0.45);
   --font-display: var(--font-epilogue), ui-sans-serif, system-ui, sans-serif;
   --font-body: var(--font-display);
+  --radius-kind: 4px;
   --radius-control: 10px;
   --radius-card: 12px;
   --radius-pill: 999px;

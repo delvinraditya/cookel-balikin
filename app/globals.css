@@ -40,6 +40,11 @@
   .tag--late { background: var(--color-ink); border-color: var(--color-ink); color: var(--color-paper-2); }
   .tag--done { background: var(--color-accent-soft); border-color: var(--color-accent-soft); color: var(--color-accent-soft-ink); }
 
+  /* Kategori: hutang berlatar putih, pinjaman bergaris putus. */
+  .kind { width: fit-content; padding: var(--space-2xs) var(--space-xs); border: 1px solid var(--color-muted); border-radius: var(--radius-kind); font-size: var(--text-sm); font-weight: 600; line-height: 1; }
+  .kind--uang { background: var(--color-paper-2); }
+  .kind--barang { border-style: dashed; }
+
   /* Halaman bergaris: tiap baris punya kolom tepi untuk tanda jenis. */
   .ruled { border-top: 1px solid var(--color-ink); }
   .ruled > li { display: grid; grid-template-columns: 40px minmax(0, 1fr); border-bottom: 1px solid var(--color-rule); }
