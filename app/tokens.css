@@ -1,0 +1,43 @@
+@theme static {
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-section: 1.2rem;
+  --text-figure: 1.44rem;
+  --text-display: 1.728rem;
+  --color-error: oklch(45% 0.17 27);
+  --color-paper: oklch(93% 0.1 95);
+  --color-paper-2: oklch(99% 0.012 95);
+  --color-paper-3: oklch(89% 0.105 94);
+  --color-ink: oklch(20% 0.02 80);
+  --color-ink-2: oklch(31% 0.03 80);
+  --color-muted: oklch(42% 0.04 80);
+  --color-rule: oklch(80% 0.1 92);
+  --color-accent: oklch(46% 0.078 190);
+  --color-accent-soft: oklch(93% 0.05 190);
+  --color-accent-soft-ink: oklch(27% 0.045 190);
+  --color-focus: oklch(42% 0.078 190);
+  --color-scrim: oklch(20% 0.02 80 / 0.45);
+  --font-display: var(--font-epilogue), ui-sans-serif, system-ui, sans-serif;
+  --font-body: var(--font-display);
+  --radius-control: 10px;
+  --radius-card: 12px;
+  --radius-pill: 999px;
+  --shadow-card: 0 20px 40px oklch(20% 0.02 80 / 0.16);
+  --tracking-display: -0.03em;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+:root {
+  color-scheme: light;
+  --space-2xs: 4px;
+  --space-xs: 8px;
+  --space-sm: 12px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 40px;
+  --space-2xl: 64px;
+  --dur-micro: 120ms;
+  --container: 60rem;
+  --gutter: 24px;
+  --z-toast: 500;
+}
+@media (max-width: 40rem) { :root { --gutter: 16px; } }

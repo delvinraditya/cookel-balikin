@@ -1,0 +1,207 @@
+"use client";
+
+import { createContext, type ReactNode, useContext, useState, useTransition } from "react";
+import { deleteLoan, saveLoan, setReturned } from "@/app/actions";
+import type { Loan } from "@/lib/data";
+import { Field, FormDialog, orOffline } from "./form-dialog";
+import { TypeIcon } from "./type-icon";
+
+type BorrowerOption = { id: number; name: string };
+
+export function LoanForm({
+  loan,
+  borrowers,
+  today,
+}: {
+  loan?: Loan;
+  borrowers: BorrowerOption[];
+  today: string;
+}) {
+  return (
+    <FormDialog
+      trigger={loan ? "Ubah" : "Catat pinjaman"}
+      triggerClass={loan ? "link" : "btn btn--primary"}
+      title={loan ? "Ubah pinjaman" : "Catat pinjaman baru"}
+      submitLabel="Simpan"
+      action={saveLoan.bind(null, loan?.id ?? null)}
+    >
+      {(errors) => <LoanFields loan={loan} borrowers={borrowers} today={today} errors={errors} />}
+    </FormDialog>
+  );
+}
+
+function LoanFields({
+  loan,
+  borrowers,
+  today,
+  errors,
+}: {
+  loan?: Loan;
+  borrowers: BorrowerOption[];
+  today: string;
+  errors?: Record<string, string[] | undefined>;
+}) {
+  const [type, setType] = useState(loan?.type ?? "uang");
+  const [amount, setAmount] = useState(loan?.amount?.toLocaleString("id-ID") ?? "");
+
+  return (
+    <>
+      <Field label="Siapa yang meminjam" name="borrowerId" errors={errors}>
+        {(props) => (
+          <select {...props} defaultValue={loan?.borrowerId ?? ""} aria-required>
+            <option value="" disabled>
+              Pilih peminjam
+            </option>
+            {borrowers.map((borrower) => (
+              <option key={borrower.id} value={borrower.id}>
+                {borrower.name}
+              </option>
+            ))}
+          </select>
+        )}
+      </Field>
+
+      <fieldset className="mb-6">
+        <legend className="mb-1 text-sm font-semibold">Yang dipinjam</legend>
+        <div className="flex gap-2">
+          {(["uang", "barang"] as const).map((option) => (
+            <label key={option} className="choice">
+              <input
+                type="radio"
+                name="type"
+                value={option}
+                checked={type === option}
+                onChange={() => setType(option)}
+                className="sr-only"
+              />
+              <TypeIcon type={option} />
+              {option === "uang" ? "Uang" : "Barang"}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
+      {type === "uang" ? (
+        <Field label="Nominal (rupiah)" name="amount" errors={errors}>
+          {(props) => (
+            <input
+              {...props}
+              inputMode="numeric"
+              autoComplete="off"
+              placeholder="150.000"
+              aria-required
+              value={amount}
+              onChange={(event) => {
+                const digits = event.target.value.replace(/\D/g, "").slice(0, 10);
+                setAmount(digits && Number(digits).toLocaleString("id-ID"));
+              }}
+            />
+          )}
+        </Field>
+      ) : (
+        <div className="grid grid-cols-[minmax(0,1fr)_6rem] gap-2">
+          <Field label="Nama barang" name="itemName" errors={errors}>
+            {(props) => (
+              <input {...props} autoComplete="off" aria-required defaultValue={loan?.itemName ?? ""} />
+            )}
+          </Field>
+          <Field label="Jumlah" name="quantity" errors={errors}>
+            {(props) => (
+              <input {...props} type="number" min={1} aria-required defaultValue={loan?.quantity ?? 1} />
+            )}
+          </Field>
+        </div>
+      )}
+
+      <div className="grid gap-x-2 sm:grid-cols-2">
+        <Field label="Tanggal pinjam" name="loanedAt" errors={errors}>
+          {(props) => <input {...props} type="date" aria-required defaultValue={loan?.loanedAt ?? today} />}
+        </Field>
+        <Field label="Jatuh tempo" name="dueAt" errors={errors} optional>
+          {(props) => <input {...props} type="date" defaultValue={loan?.dueAt ?? ""} />}
+        </Field>
+      </div>
+
+      <Field label="Catatan" name="note" errors={errors} optional>
+        {(props) => <textarea {...props} defaultValue={loan?.note ?? ""} />}
+      </Field>
+    </>
+  );
+}
+
+export function DeleteLoan({ id, label }: { id: number; label: string }) {
+  return (
+    <FormDialog
+      trigger="Hapus"
+      title="Hapus catatan ini?"
+      submitLabel="Ya, hapus"
+      action={() => deleteLoan(id)}
+    >
+      <p>{label}. Catatan yang sudah dihapus tidak bisa dikembalikan.</p>
+    </FormDialog>
+  );
+}
+
+type Marked = { id: number; label: string; error?: string };
+const ReturnContext = createContext<(loan: Marked, returned: boolean) => Promise<void>>(async () => {});
+
+// Baris yang ditandai langsung pindah tempat, jadi tombol batalnya muncul di bawah layar.
+export function ReturnProvider({ children }: { children: ReactNode }) {
+  const [last, setLast] = useState<Marked | null>(null);
+  const [pending, startTransition] = useTransition();
+
+  async function mark(loan: Marked, returned: boolean) {
+    const result = await orOffline(setReturned(loan.id, returned));
+    if (!result.ok) setLast({ ...loan, error: result.message });
+    else setLast(returned ? loan : null);
+  }
+
+  return (
+    <ReturnContext value={mark}>
+      {children}
+      <div role="status" className="fixed inset-x-4 bottom-4 z-(--z-toast) mx-auto max-w-lg">
+        {last && (
+          <div className="flex flex-wrap items-center gap-x-4 rounded-card bg-ink px-4 py-1 text-paper-2">
+            <p className="min-w-0 flex-1 basis-40 py-2 text-sm">
+              {last.error ?? `${last.label} sudah ditandai kembali.`}
+            </p>
+            {!last.error && (
+              <button
+                autoFocus
+                type="button"
+                disabled={pending}
+                className="link focus-visible:outline-paper-2"
+                onClick={() => startTransition(() => mark(last, false))}
+              >
+                Batalkan
+              </button>
+            )}
+            <button
+              type="button"
+              className="link focus-visible:outline-paper-2"
+              onClick={() => setLast(null)}
+            >
+              Tutup
+            </button>
+          </div>
+        )}
+      </div>
+    </ReturnContext>
+  );
+}
+
+export function ReturnButton({ id, label, returned }: { id: number; label: string; returned: boolean }) {
+  const mark = useContext(ReturnContext);
+  const [pending, startTransition] = useTransition();
+  return (
+    <button
+      type="button"
+      className={returned ? "link" : "btn"}
+      disabled={pending}
+      aria-busy={pending}
+      onClick={() => startTransition(() => mark({ id, label }, !returned))}
+    >
+      {returned ? "Batal tandai kembali" : "Tandai kembali"}
+    </button>
+  );
+}
