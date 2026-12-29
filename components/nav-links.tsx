@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 export function NavLinks() {
   const pathname = usePathname();
   return (
-    <nav aria-label="Halaman" className="flex gap-4">
+    <nav aria-label="Halaman" className="flex gap-1">
       {[
         ["/", "Pinjaman"],
         ["/peminjam", "Peminjam"],
@@ -15,7 +15,7 @@ export function NavLinks() {
           key={href}
           href={href}
           aria-current={pathname === href ? "page" : undefined}
-          className="link no-underline aria-[current=page]:underline aria-[current=page]:decoration-2"
+          className="navlink"
         >
           {label}
         </Link>

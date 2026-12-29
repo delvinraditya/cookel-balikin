@@ -17,13 +17,13 @@ export default async function BorrowersPage() {
 
   return (
     <>
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+      <div className="mt-4 mb-6 flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
         <h1>Peminjam</h1>
         {admin && borrowers.length > 0 && <BorrowerForm />}
       </div>
 
       {borrowers.length === 0 ? (
-        <div className="border-t border-ink pt-6">
+        <div className="glass rounded-card p-6">
           <h2>Belum ada peminjam</h2>
           <p className="mt-2 mb-4 max-w-[52ch]">
             {admin
@@ -33,11 +33,15 @@ export default async function BorrowersPage() {
           {admin && <BorrowerForm />}
         </div>
       ) : (
-        <ul className="border-t border-ink">
-          {borrowers.map((borrower) => (
-            <li key={borrower.id} className="border-b border-rule py-4">
+        <ul className="cards">
+          {borrowers.map((borrower, index) => (
+            <li
+              key={borrower.id}
+              className="card glow"
+              style={{ "--i": index } as React.CSSProperties}
+            >
               <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                <h2 className="text-md tracking-normal">
+                <h2 className="text-title">
                   <Link href={`/?q=${encodeURIComponent(borrower.name)}`}>{borrower.name}</Link>
                 </h2>
                 <Summary loans={loans.filter((loan) => loan.borrowerId === borrower.id)} today={today} />
@@ -47,7 +51,7 @@ export default async function BorrowersPage() {
                 <p className="mt-1 max-w-[65ch] text-sm whitespace-pre-line">{borrower.note}</p>
               )}
               {admin && (
-                <div className="flex gap-4">
+                <div className="mt-auto flex gap-4 pt-2">
                   <BorrowerForm borrower={borrower} />
                   <DeleteBorrower id={borrower.id} name={borrower.name} />
                 </div>

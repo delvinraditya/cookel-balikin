@@ -225,7 +225,7 @@ export function ReturnProvider({ children }: { children: ReactNode }) {
       {children}
       <div role="status" className="fixed inset-x-4 bottom-4 z-(--z-toast) mx-auto max-w-lg">
         {last && (
-          <div className="flex flex-wrap items-center gap-x-4 rounded-card bg-ink px-4 py-1 text-paper-2">
+          <div className="flex flex-wrap items-center gap-x-4 rounded-card border border-edge-2 bg-glass-solid px-4 py-1 shadow-glass backdrop-blur-xl">
             <p className="min-w-0 flex-1 basis-40 py-2 text-sm">
               {last.error ?? `${last.label} sudah ditandai kembali.`}
             </p>
@@ -234,7 +234,7 @@ export function ReturnProvider({ children }: { children: ReactNode }) {
                 autoFocus
                 type="button"
                 disabled={pending}
-                className="link focus-visible:outline-paper-2"
+                className="link"
                 onClick={() => startTransition(() => mark(last, false))}
               >
                 Batalkan
@@ -242,7 +242,7 @@ export function ReturnProvider({ children }: { children: ReactNode }) {
             )}
             <button
               type="button"
-              className="link focus-visible:outline-paper-2"
+              className="link"
               onClick={() => setLast(null)}
             >
               Tutup
