@@ -1,0 +1,1 @@
+ALTER TABLE "loans" ALTER COLUMN "lender_name" SET NOT NULL;
