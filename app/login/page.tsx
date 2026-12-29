@@ -11,7 +11,7 @@ export default async function LoginPage() {
     <div className="glass mx-auto mt-4 max-w-md rounded-panel p-6 sm:mt-16">
       <h1>Masuk admin</h1>
       <p className="mt-2 mb-6 text-ink-2">
-        Khusus pemilik catatan. Kalau cuma mau melihat daftarnya, tidak perlu masuk.
+        Hayoo ngapain, ini khusus atmin loh yah
       </p>
       <LoginForm />
     </div>
