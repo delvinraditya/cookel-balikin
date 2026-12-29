@@ -34,10 +34,10 @@ export function LoanFilter({ q, jenis, status }: Filter) {
           Cari
         </button>
       </div>
-      <select name="jenis" defaultValue={jenis} onChange={submit} aria-label="Jenis" className="input">
-        <option value="">Semua jenis</option>
-        <option value="uang">Uang</option>
-        <option value="barang">Barang</option>
+      <select name="jenis" defaultValue={jenis} onChange={submit} aria-label="Kategori" className="input">
+        <option value="">Semua kategori</option>
+        <option value="uang">Hutang (uang)</option>
+        <option value="barang">Pinjaman (barang)</option>
       </select>
       <select name="status" defaultValue={status} onChange={submit} aria-label="Status" className="input">
         <option value="">Semua status</option>

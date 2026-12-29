@@ -3,6 +3,7 @@
 import { createContext, type ReactNode, useContext, useState, useTransition } from "react";
 import { deleteLoan, saveLoan, setReturned } from "@/app/actions";
 import type { Loan } from "@/lib/data";
+import { CATEGORY } from "@/lib/format";
 import { Field, FormDialog, orOffline } from "./form-dialog";
 import { TypeIcon } from "./type-icon";
 
@@ -61,12 +62,14 @@ function LoanFields({
         )}
       </Field>
 
-      <Field label="Pemberi pinjaman" name="lenderName" errors={errors} optional>
-        {(props) => <input {...props} autoComplete="off" defaultValue={loan?.lenderName ?? ""} />}
+      <Field label="Pemberi pinjaman" name="lenderName" errors={errors}>
+        {(props) => (
+          <input {...props} autoComplete="off" aria-required defaultValue={loan?.lenderName ?? ""} />
+        )}
       </Field>
 
       <fieldset className="mb-6">
-        <legend className="mb-1 text-sm font-semibold">Yang dipinjam</legend>
+        <legend className="mb-1 text-sm font-semibold">Kategori</legend>
         <div className="flex gap-2">
           {(["uang", "barang"] as const).map((option) => (
             <label key={option} className="choice">
@@ -79,7 +82,10 @@ function LoanFields({
                 className="sr-only"
               />
               <TypeIcon type={option} />
-              {option === "uang" ? "Uang" : "Barang"}
+              <span className="py-1 leading-tight">
+                {CATEGORY[option]}
+                <span className="block text-sm font-normal">{option}</span>
+              </span>
             </label>
           ))}
         </div>

@@ -1,5 +1,7 @@
 export type Status = "terlambat" | "aktif" | "selesai";
 
+export const CATEGORY = { uang: "Hutang", barang: "Pinjaman" } as const;
+
 // Tanggal disimpan sebagai "YYYY-MM-DD", jadi bisa dibandingkan sebagai teks.
 export function todayInJakarta(now = new Date()) {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta" }).format(now);

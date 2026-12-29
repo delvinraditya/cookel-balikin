@@ -4,6 +4,7 @@ import { LoanFilter } from "@/components/loan-filter";
 import { TypeIcon } from "@/components/type-icon";
 import { getBorrowers, getLoans, type Loan, outstanding } from "@/lib/data";
 import {
+  CATEGORY,
   daysBetween,
   formatDate,
   formatRupiah,
@@ -63,8 +64,8 @@ export default async function LoansPage({ searchParams }: PageProps<"/">) {
       </div>
 
       <dl className="mt-4 mb-6 flex flex-wrap gap-x-10 gap-y-2">
-        <Total type="uang" label="Uang" value={formatRupiah(total.money)} />
-        <Total type="barang" label="Barang" value={`${total.items.toLocaleString("id-ID")} buah`} />
+        <Total type="uang" label="Hutang (uang)" value={formatRupiah(total.money)} />
+        <Total type="barang" label="Pinjaman (barang)" value={`${total.items.toLocaleString("id-ID")} buah`} />
       </dl>
 
       {loans.length === 0 ? (
@@ -160,22 +161,20 @@ function LoanRow({
     <li>
       <div className="margin">
         <TypeIcon type={loan.type} />
-        <span className="sr-only">{loan.type === "uang" ? "Uang" : "Barang"}</span>
       </div>
       <div className="py-4 pl-3">
         <div className="flex items-start justify-between gap-x-3">
-          <div className="min-w-0 flex-1 sm:flex sm:gap-4">
-            <h3 className="sm:w-48 sm:shrink-0">{loan.borrowerName}</h3>
-            <div className="min-w-0">
-              <p className="tabular-nums">{describe(loan)}</p>
-              {loan.lenderName && <p className="text-sm text-ink-2">dari {loan.lenderName}</p>}
-            </div>
-          </div>
+          <h3 className="text-section min-w-0 flex-1 leading-snug tabular-nums">{describe(loan)}</h3>
           <DueTag loan={loan} status={status} today={today} />
         </div>
+        <p className="mt-1">
+          <span className="font-semibold">{loan.borrowerName}</span> pinjam dari{" "}
+          <span className="font-semibold">{loan.lenderName}</span>
+        </p>
         <div className="sm:flex sm:items-end sm:justify-between sm:gap-6">
           <div className="min-w-0">
-            <p className="mt-1 text-sm text-ink-2">
+            <p className={`kind kind--${loan.type} mt-2`}>{CATEGORY[loan.type]}</p>
+            <p className="mt-2 text-sm text-ink-2">
               <span className="whitespace-nowrap">Dipinjam {formatDate(loan.loanedAt)}</span>
               {loan.dueAt && (
                 <>
