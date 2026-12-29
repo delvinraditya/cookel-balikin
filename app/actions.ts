@@ -40,6 +40,11 @@ const borrowerSchema = z.object({
 
 const loanBase = {
   borrowerId: z.coerce.number("Pilih peminjam.").int().positive("Pilih peminjam."),
+  lenderName: z
+    .string()
+    .trim()
+    .max(100, "Maksimal 100 karakter.")
+    .transform((value) => value || null),
   loanedAt: z.iso.date("Isi tanggal pinjam."),
   dueAt: z.union([z.literal("").transform(() => null), z.iso.date("Tanggal tidak dikenali.")]),
   note: optionalText,

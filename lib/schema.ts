@@ -15,6 +15,7 @@ export const loans = pgTable(
     borrowerId: integer("borrower_id")
       .notNull()
       .references(() => borrowers.id, { onDelete: "restrict" }),
+    lenderName: text("lender_name"),
     type: text({ enum: ["uang", "barang"] }).notNull(),
     amount: integer(),
     itemName: text("item_name"),

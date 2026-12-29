@@ -61,6 +61,10 @@ function LoanFields({
         )}
       </Field>
 
+      <Field label="Pemberi pinjaman" name="lenderName" errors={errors} optional>
+        {(props) => <input {...props} autoComplete="off" defaultValue={loan?.lenderName ?? ""} />}
+      </Field>
+
       <fieldset className="mb-6">
         <legend className="mb-1 text-sm font-semibold">Yang dipinjam</legend>
         <div className="flex gap-2">

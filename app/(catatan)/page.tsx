@@ -166,7 +166,10 @@ function LoanRow({
         <div className="flex items-start justify-between gap-x-3">
           <div className="min-w-0 flex-1 sm:flex sm:gap-4">
             <h3 className="sm:w-48 sm:shrink-0">{loan.borrowerName}</h3>
-            <p className="min-w-0 tabular-nums">{describe(loan)}</p>
+            <div className="min-w-0">
+              <p className="tabular-nums">{describe(loan)}</p>
+              {loan.lenderName && <p className="text-sm text-ink-2">dari {loan.lenderName}</p>}
+            </div>
           </div>
           <DueTag loan={loan} status={status} today={today} />
         </div>

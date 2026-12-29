@@ -9,6 +9,7 @@ const publicLoan = {
   id: loans.id,
   borrowerId: loans.borrowerId,
   borrowerName: borrowers.name,
+  lenderName: loans.lenderName,
   type: loans.type,
   amount: loans.amount,
   itemName: loans.itemName,
