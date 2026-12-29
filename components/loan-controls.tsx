@@ -31,6 +31,11 @@ export function LoanForm({
   );
 }
 
+function formatDigits(value: string) {
+  const digits = value.replace(/\D/g, "").slice(0, 10);
+  return digits && Number(digits).toLocaleString("id-ID");
+}
+
 function LoanFields({
   loan,
   borrowers,
@@ -45,6 +50,7 @@ function LoanFields({
   const [type, setType] = useState(loan?.type ?? "uang");
   const [payment, setPayment] = useState<string>(loan?.paymentMethod ?? "");
   const [amount, setAmount] = useState(loan?.amount?.toLocaleString("id-ID") ?? "");
+  const [itemValue, setItemValue] = useState(loan?.itemValue?.toLocaleString("id-ID") ?? "");
 
   return (
     <>
@@ -103,10 +109,7 @@ function LoanFields({
                 placeholder="150.000"
                 aria-required
                 value={amount}
-                onChange={(event) => {
-                  const digits = event.target.value.replace(/\D/g, "").slice(0, 10);
-                  setAmount(digits && Number(digits).toLocaleString("id-ID"));
-                }}
+                onChange={(event) => setAmount(formatDigits(event.target.value))}
               />
             )}
           </Field>
@@ -163,18 +166,32 @@ function LoanFields({
           )}
         </>
       ) : (
-        <div className="grid grid-cols-[minmax(0,1fr)_6rem] gap-2">
-          <Field label="Nama barang" name="itemName" errors={errors}>
+        <>
+          <div className="grid grid-cols-[minmax(0,1fr)_6rem] gap-2">
+            <Field label="Nama barang" name="itemName" errors={errors}>
+              {(props) => (
+                <input {...props} autoComplete="off" aria-required defaultValue={loan?.itemName ?? ""} />
+              )}
+            </Field>
+            <Field label="Jumlah" name="quantity" errors={errors}>
+              {(props) => (
+                <input {...props} type="number" min={1} aria-required defaultValue={loan?.quantity ?? 1} />
+              )}
+            </Field>
+          </div>
+          <Field label="Nilai total barang, rupiah" name="itemValue" errors={errors} optional>
             {(props) => (
-              <input {...props} autoComplete="off" aria-required defaultValue={loan?.itemName ?? ""} />
+              <input
+                {...props}
+                inputMode="numeric"
+                autoComplete="off"
+                placeholder="150.000"
+                value={itemValue}
+                onChange={(event) => setItemValue(formatDigits(event.target.value))}
+              />
             )}
           </Field>
-          <Field label="Jumlah" name="quantity" errors={errors}>
-            {(props) => (
-              <input {...props} type="number" min={1} aria-required defaultValue={loan?.quantity ?? 1} />
-            )}
-          </Field>
-        </div>
+        </>
       )}
 
       <div className="grid gap-x-2 sm:grid-cols-2">

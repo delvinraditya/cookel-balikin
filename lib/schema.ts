@@ -20,6 +20,7 @@ export const loans = pgTable(
     amount: integer(),
     itemName: text("item_name"),
     quantity: integer(),
+    itemValue: integer("item_value"),
     loanedAt: date("loaned_at").notNull(),
     dueAt: date("due_at"),
     returnedAt: date("returned_at"),
@@ -35,6 +36,11 @@ export const loans = pgTable(
       "loans_type_fields",
       sql`(${t.type} = 'uang' and ${t.amount} is not null and ${t.amount} > 0 and ${t.itemName} is null and ${t.quantity} is null)
         or (${t.type} = 'barang' and ${t.itemName} is not null and ${t.quantity} is not null and ${t.quantity} > 0 and ${t.amount} is null)`,
+    ),
+    // Nilai barang opsional, totalnya untuk semua buah di catatan itu.
+    check(
+      "loans_item_value",
+      sql`${t.itemValue} is null or (${t.type} = 'barang' and ${t.itemValue} > 0)`,
     ),
     // Cara bayar hanya untuk uang. Label wajib punya bank dan nomor, QRIS memakai public/QRIS.png.
     check(

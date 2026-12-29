@@ -14,6 +14,7 @@ const publicLoan = {
   amount: loans.amount,
   itemName: loans.itemName,
   quantity: loans.quantity,
+  itemValue: loans.itemValue,
   loanedAt: loans.loanedAt,
   dueAt: loans.dueAt,
   returnedAt: loans.returnedAt,
@@ -58,4 +59,13 @@ export function outstanding(list: Loan[]) {
     money: open.reduce((sum, loan) => sum + (loan.amount ?? 0), 0),
     items: open.reduce((sum, loan) => sum + (loan.quantity ?? 0), 0),
   };
+}
+
+// Khusus leaderboard: uang ditambah nilai barang. Barang tanpa nilai dihitung per buah, tidak ikut nominal.
+export function leaderboardScore(list: Loan[]) {
+  const open = list.filter((loan) => !loan.returnedAt);
+  const money = open.reduce((sum, loan) => sum + (loan.amount ?? 0), 0);
+  const goods = open.reduce((sum, loan) => sum + (loan.itemValue ?? 0), 0);
+  const unvalued = open.reduce((sum, loan) => sum + (loan.itemValue ? 0 : (loan.quantity ?? 0)), 0);
+  return { money, goods, nominal: money + goods, unvalued };
 }

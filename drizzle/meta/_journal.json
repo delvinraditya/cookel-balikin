@@ -29,6 +29,13 @@
       "when": 1798569287537,
       "tag": "0003_payment",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798573997747,
+      "tag": "0004_item_value",
+      "breakpoints": true
     }
   ]
 }

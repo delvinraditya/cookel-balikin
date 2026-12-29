@@ -103,6 +103,19 @@ const loanSchema = z
         .int("Jumlah harus bilangan bulat.")
         .min(1, "Jumlah minimal 1.")
         .max(10_000, "Jumlah maksimal 10.000."),
+      itemValue: z
+        .string()
+        .default("")
+        .transform((value) => value.replace(/[.\s]|^Rp/g, ""))
+        .pipe(z.string().regex(/^\d*$/, "Nilai hanya boleh angka, misalnya 150.000."))
+        .transform((value) => (value ? Number(value) : null))
+        .pipe(
+          z
+            .number()
+            .positive("Nilai harus lebih dari nol, atau kosongkan saja.")
+            .max(2_000_000_000, "Nilai maksimal Rp2.000.000.000.")
+            .nullable(),
+        ),
     }),
   ])
   .refine((loan) => !loan.dueAt || loan.dueAt >= loan.loanedAt, {
@@ -177,6 +190,7 @@ export async function saveLoan(loanId: number | null, formData: FormData): Promi
     amount: null,
     itemName: null,
     quantity: null,
+    itemValue: null,
     ...loan,
     paymentMethod: (loan.type === "uang" && loan.paymentMethod) || null,
     paymentLabel: label?.paymentLabel ?? null,

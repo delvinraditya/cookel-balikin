@@ -1,0 +1,2 @@
+ALTER TABLE "loans" ADD COLUMN "item_value" integer;--> statement-breakpoint
+ALTER TABLE "loans" ADD CONSTRAINT "loans_item_value" CHECK ("loans"."item_value" is null or ("loans"."type" = 'barang' and "loans"."item_value" > 0));
